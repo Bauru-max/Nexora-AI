@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  --color-mint: #65e5b5;
+  --color-muted: #b5c4d5;
+}
+
+body {
+  color: #fff;
+  background: radial-gradient(ellipse at 68% 22%, #132941 0%, transparent 66%), #080f1c;
+  font-family: system-ui, sans-serif;
+}
+
+.brand-mark {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid #65e5b5;
+  transform: rotate(45deg) scale(0.7);
+  background: linear-gradient(135deg, #65e5b5 50%, transparent 50%);
+}
+
+.hero-title {
+  font-size: clamp(3rem, 9vw, 7.25rem);
+  font-weight: 750;
+  letter-spacing: -0.085em;
+  line-height: 0.96;
+}
+
+.hero-title span { color: #65e5b5; }
+
+.status-panel {
+  border: 1px solid #ffffff24;
+  border-radius: 1rem;
+  background: #101d30;
+  padding: 1.5rem;
+}
+
+.status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: none;
+  border-radius: 50%;
+  background: #b5c4d5;
+}
+
+.status-dot[data-state="operational"] {
+  background: #65e5b5;
+  box-shadow: 0 0 1rem #65e5b580;
+}
+
+.status-dot[data-state="unavailable"] { background: #ffc080; }
