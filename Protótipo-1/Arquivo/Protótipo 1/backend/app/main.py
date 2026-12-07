@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from app.api.imports import router as imports_router
 from app.api.records import router as records_router
 from app.api.status import router as status_router
 
@@ -19,3 +20,5 @@ def health() -> HealthResponse:
 
 app.include_router(status_router, prefix="/api/v1")
 app.include_router(records_router, prefix="/api/v1")
+
+app.include_router(imports_router, prefix="/api/v1")

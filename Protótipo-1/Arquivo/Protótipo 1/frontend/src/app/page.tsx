@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ImportWorkspace } from "../components/import-workspace";
 
 import { DashboardContent, DashboardLoading } from "../components/dashboard-content";
 import styles from "../components/dashboard.module.css";
@@ -7,7 +8,7 @@ import { StatusPanel, SystemStatus } from "../components/system-status";
 const navigation = [
   { name: "Visão geral", icon: "▦", href: "#visao-geral" },
   { name: "Discovery", icon: "◇", href: "#discovery" },
-  { name: "Importações", icon: "⇧", href: null },
+  { name: "Importações", icon: "⇧", href: "#importacoes" },
   { name: "Descobertas", icon: "◎", href: null },
   { name: "Financeiro", icon: "↗", href: "#financeiro" },
   { name: "Relatórios", icon: "▤", href: null },
@@ -65,6 +66,7 @@ export default function Home() {
           <Suspense fallback={<DashboardLoading />}>
             <DashboardContent />
           </Suspense>
+          <ImportWorkspace />
         </div>
       </main>
     </div>

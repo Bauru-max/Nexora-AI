@@ -70,3 +70,7 @@ npm --prefix frontend run typecheck
 O teste integrado cria e carrega um SQLite temporário, inicia servidores em portas livres e valida o painel com a API operante, desligada e devolvendo uma resposta incompleta. A prévia apresenta registros fictícios e identifica funções pendentes.
 
 Consulte os limites da demonstração e as informações de persistência na [arquitetura](docs/ARCHITECTURE.md), no [contrato CSV/XLSX](docs/IMPORT_CONTRACTS.md) e no [status do projeto](docs/PROJECT_STATUS.md).
+
+## Importações do Dia 3
+
+Na prévia, abra **Importações** e selecione uma das duas planilhas de `data/synthetic`. Os passos de mapeamento, confirmação e conferência do histórico estão no [contrato CSV/XLSX](docs/IMPORT_CONTRACTS.md).

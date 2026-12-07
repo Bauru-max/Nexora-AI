@@ -5,6 +5,8 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     BigInteger,
+    JSON,
+    Index,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -138,10 +140,12 @@ class ImportBatch(TenantRecord, Base):
     __table_args__ = (
         *source_constraints(),
         UniqueConstraint("company_id", "id"),
+        Index("uq_imports_company_source", "company_id", "source_reference", unique=True),
         CheckConstraint("format IN ('csv', 'xlsx')", name="format"),
         CheckConstraint("status IN ('registered', 'completed', 'failed')", name="status"),
     )
 
+    report: Mapped[dict | None] = mapped_column(JSON)
     filename: Mapped[str] = mapped_column(String(255))
     format: Mapped[str] = mapped_column(String(8))
     status: Mapped[str] = mapped_column(String(16))

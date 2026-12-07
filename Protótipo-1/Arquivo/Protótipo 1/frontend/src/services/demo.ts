@@ -107,10 +107,17 @@ function isImport(value: unknown): value is ImportRecord {
 }
 
 async function getRecords<T>(companyId: string, resource: ResourceName, validate: (value: unknown) => value is T) {
-  const result = await fetchNexoraApi(`${companiesPath}/${encodeURIComponent(companyId)}/${resource}?limit=100`);
-  return isObject(result) && Array.isArray(result.items) && result.items.every(validate)
-    ? result.items
-    : null;
+  const items: T[] = [];
+  for (let offset = 0; ; offset += 100) {
+    const result = await fetchNexoraApi(
+      `${companiesPath}/${encodeURIComponent(companyId)}/${resource}?limit=100&offset=${offset}`,
+    );
+    if (!isObject(result) || !isCount(result.total) || !Array.isArray(result.items) || !result.items.every(validate)) {
+      return null;
+    }
+    items.push(...result.items);
+    if (items.length >= result.total || result.items.length < 100) return items;
+  }
 }
 
 export async function getDemoDashboard(): Promise<DemoDashboard | null> {

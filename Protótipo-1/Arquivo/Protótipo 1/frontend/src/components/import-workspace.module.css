@@ -1,0 +1,18 @@
+.panel { margin-block: 2rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid #dce5ed; border-radius: 1rem; background: #fff; color: #101d30; }
+.panel h2 { font-size: 1.5rem; font-weight: 750; }
+.panel h3 { margin-top: 1.5rem; font-weight: 700; }
+.panel p { margin-block: .55rem; }
+.drop { display: grid; gap: .5rem; padding: 1.4rem; margin: 1rem 0; border: 2px dashed #65e5b5; border-radius: .8rem; background: #101d30; color: #fff; }
+.drop span { color: #b5c4d5; }
+.drop input { max-width: 100%; }
+.mapping { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; }
+.mapping label { display: grid; min-width: 0; gap: .25rem; }
+.panel select, .panel button { border: 1px solid #a8b9ca; border-radius: .45rem; padding: .45rem .7rem; }
+.panel button { background: #c5f6e4; font-weight: 650; cursor: pointer; }
+.panel button:disabled { opacity: .45; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.scroll { overflow-x: auto; max-height: 25rem; }
+.scroll table { width: 100%; border-collapse: collapse; text-align: left; }
+.scroll td, .scroll th { padding: .5rem; border-bottom: 1px solid #e1e8ee; }
+.panel details { margin-block: .6rem; }
+.panel summary { cursor: pointer; }

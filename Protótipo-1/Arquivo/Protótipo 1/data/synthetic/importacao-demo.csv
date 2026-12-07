@@ -1,0 +1,4 @@
+record_type;reference;amount_brl;currency;transaction_date;due_date;counterparty_reference;invoice_reference
+payable_invoice;D3-CSV-F01;1.234,56;BRL;01/12/2026;18/12/2026;seed:nexora-demo:v1:supplier:01;
+payment;D3-CSV-P01;200,01;BRL;05/12/2026;;;D3-CSV-F01
+receipt;D3-CSV-ERRO;12,345;BRL;05/12/2026;;;SEM-FATURA

@@ -1,5 +1,14 @@
 # Status do projeto
 
+## 07/12/2026 · Dia 3 · Importação CSV/XLSX
+
+- [x] Upload local com arrastar e soltar, mapeamento, prévia, indicador por etapa e histórico com relatório por linha.
+- [x] Persistência transacional dos registros aceitos com centavos inteiros, identificação da aba e da linha, SHA-256 único por empresa e referências financeiras verificadas.
+- [x] Amostras sintéticas CSV e XLSX. Cada uma tem duas linhas aceitas e uma rejeitada em uma base sem esses registros.
+- [x] 28 testes com avisos tratados como erros, incluindo os 24 anteriores. Alembic sem divergências, build Webpack, TypeScript e smoke integrado aprovados. Os dois arquivos também retornaram a prévia esperada por meio do frontend na porta 3001, sem gravação na demonstração.
+
+O backend está ativo na porta 8000 e a prévia em desenvolvimento continua na porta 3001. A interface opera sobre a empresa fictícia e o histórico lista até 100 lotes. O progresso indica a etapa em andamento. A autorização para publicar o commit e iniciar o Dia 4 segue pendente.
+
 ## 07/12/2026 · Preparação do repositório GitHub
 
 O `origin` local aponta para o repositório oficial `Bauru-max/Nexora-AI`. A branch `main` contém o checkpoint do Dia 1 e a entrega do Dia 2. A árvore preparada tem 50 arquivos da raiz operacional, sob `Protótipo-1/Arquivo/Protótipo 1/` na raiz Git.
