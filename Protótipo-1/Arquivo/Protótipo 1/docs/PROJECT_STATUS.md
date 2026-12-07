@@ -9,6 +9,12 @@
 
 O backend está ativo na porta 8000 e a prévia em desenvolvimento continua na porta 3001. A interface opera sobre a empresa fictícia e o histórico lista até 100 lotes. O progresso indica a etapa em andamento. A autorização para publicar o commit e iniciar o Dia 4 segue pendente.
 
+### Validação manual informada pelo fundador
+
+- [x] Importação do CSV fictício aprovada.
+- [x] Bloqueio de importação duplicada aprovado.
+- [ ] Teste manual do XLSX pendente. A suíte automatizada de XLSX foi aprovada.
+
 ## 07/12/2026 · Preparação do repositório GitHub
 
 O `origin` local aponta para o repositório oficial `Bauru-max/Nexora-AI`. A branch `main` contém o checkpoint do Dia 1 e a entrega do Dia 2. A árvore preparada tem 50 arquivos da raiz operacional, sob `Protótipo-1/Arquivo/Protótipo 1/` na raiz Git.
