@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.db import models
+from app.db.session import lock_company
 from app.import_contracts import FinancialImportRow, XLSX_RECORDS_SHEET
 from app.seed import DEMO_COMPANY_ID
 from app.quality_rules import analyze, normalize_fields, parse_amount, parse_date
@@ -92,12 +93,39 @@ def normalize(values, mapping):
     if any(isinstance(value, str) and value.startswith(("=", "+", "@")) for value in fields.values()):
         raise ValueError("Fórmulas e expressões não são permitidas.")
     reais = "amount_brl" in fields
+    if reais and fields.get("currency") not in ("BRL", None, ""):
+        raise ValueError("A coluna amount_brl é exclusiva da moeda BRL. Use amount_cents para outras moedas.")
     fields["amount_cents"] = parse_amount(fields.pop("amount_brl") if reais else fields["amount_cents"], reais)
-    for key in ("transaction_date", "due_date"):
+    for key in ("transaction_date", "due_date", "cancelled_on"):
         fields[key] = parse_date(fields[key]) if fields.get(key) not in ("", None) else None
-    for key in ("counterparty_reference", "invoice_reference"):
+    for key in ("counterparty_reference", "invoice_reference", "invoice_status", "movement_kind", "reversal_of"):
         fields[key] = fields.get(key) or None
     return FinancialImportRow.model_validate(fields)
+
+
+def reversal_target(session, company, row, invoice, new_receipts, reversal_amounts):
+    source = f"import:receipt:{row.reversal_of}"
+    original = new_receipts.get(source)
+    if original is None:
+        matches = session.scalars(select(models.Receipt).where(
+            models.Receipt.company_id == company, models.Receipt.source_reference == source,
+        ).limit(2)).all()
+        if len(matches) != 1:
+            raise ValueError("Referência inexistente ou ambígua para o recebimento estornado.")
+        original = matches[0]
+    if original.movement_kind != "receipt" or original.invoice_id != invoice.id or original.currency != row.currency:
+        raise ValueError("Recebimento estornado incompatível com a fatura vinculada.")
+    if row.transaction_date < original.received_on:
+        raise ValueError("A data do estorno deve ser igual ou posterior à do recebimento original.")
+    if original.id not in reversal_amounts:
+        reversal_amounts[original.id] = sum(session.scalars(select(models.Receipt.amount_cents).where(
+            models.Receipt.company_id == company, models.Receipt.reversal_of_id == original.id,
+        )))
+    reversed_amount = reversal_amounts[original.id] + row.amount_cents
+    if reversed_amount > original.amount_cents:
+        raise ValueError("Os estornos excedem o valor do recebimento original.")
+    reversal_amounts[original.id] = reversed_amount
+    return original.id
 
 
 def prepare(session, name, data, custom, save):
@@ -116,6 +144,8 @@ def prepare(session, name, data, custom, save):
         return response
     fingerprint = "sha256:" + sha256(data).hexdigest()
     company = DEMO_COMPANY_ID
+    if save:
+        lock_company(session, company)
     if session.scalar(select(models.ImportBatch.id).where(
         models.ImportBatch.company_id == company, models.ImportBatch.source_reference == fingerprint,
     )):
@@ -134,8 +164,13 @@ def prepare(session, name, data, custom, save):
                 raise ValueError("A linha contém dados fora das colunas do cabeçalho.")
             normalized.append((line, normalize(values, mapping)))
         except ValidationError as error:
-            fields = ", ".join(str(item["loc"][0]) if item["loc"] else "vínculos do registro" for item in error.errors())
-            response["rows"].append({"line": line, "error": f"Confira os campos: {fields}."})
+            errors = error.errors()
+            if errors and not errors[0]["loc"]:
+                reason = str(errors[0]["ctx"]["error"])
+            else:
+                fields = ", ".join(str(item["loc"][0]) for item in errors)
+                reason = f"Confira os campos: {fields}."
+            response["rows"].append({"line": line, "error": reason})
         except ValueError as error:
             response["rows"].append({"line": line, "error": str(error)})
 
@@ -146,9 +181,14 @@ def prepare(session, name, data, custom, save):
         return ids[0]
 
     new_invoices = {}
+    new_receipts = {}
+    reversal_amounts = {}
     records = []
     seen = set()
-    for line, row in sorted(normalized, key=lambda item: item[1].invoice_reference is not None):
+    # Parents precede movements and receipts precede their reversals, independent of file line order.
+    for line, row in sorted(normalized, key=lambda item: (
+        item[1].invoice_reference is not None, item[1].movement_kind == "reversal",
+    )):
         reference = f"import:{row.record_type}:{row.reference}"
         common = {**origin, "source_reference": reference, "source_row": line,
                   "amount_cents": row.amount_cents, "currency": row.currency}
@@ -165,6 +205,7 @@ def prepare(session, name, data, custom, save):
                     raise ValueError("Já existe uma fatura com essa referência.")
                 record = model(**common, id=uuid4(), number=row.reference, direction=direction,
                                issued_on=row.transaction_date, due_on=row.due_date,
+                               receivable_status=row.invoice_status or "unknown", cancelled_on=row.cancelled_on,
                                **({"supplier_id": party_id} if payable else {"customer_id": party_id}))
                 new_invoices[row.reference] = record
             else:
@@ -180,12 +221,19 @@ def prepare(session, name, data, custom, save):
                     invoice = session.get(models.Invoice, lookup(models.Invoice, models.Invoice.number, row.invoice_reference))
                 if invoice.direction != direction or invoice.currency != row.currency:
                     raise ValueError("Tipo ou moeda incompatível com a fatura vinculada.")
-                record = model(**common, invoice_id=invoice.id, invoice_direction=direction,
-                               **({"paid_on": row.transaction_date} if paid else {"received_on": row.transaction_date}))
+                movement = {**common, "invoice_id": invoice.id, "invoice_direction": direction}
+                if paid:
+                    record = model(**movement, paid_on=row.transaction_date)
+                else:
+                    target = reversal_target(session, company, row, invoice, new_receipts, reversal_amounts) if row.reversal_of else None
+                    record = model(**movement, id=uuid4(), received_on=row.transaction_date,
+                                   movement_kind=row.movement_kind or "receipt", reversal_of_id=target)
+                    new_receipts[reference] = record
             seen.add(reference)
             records.append(record)
             response["rows"].append({"line": line, "reference": row.reference, "type": row.record_type,
-                                     "amount_cents": str(row.amount_cents), "date": row.transaction_date.isoformat()})
+                                     "amount_cents": str(row.amount_cents), "currency": row.currency,
+                                     "date": row.transaction_date.isoformat()})
         except ValueError as error:
             response["rows"].append({"line": line, "error": str(error)})
     response["rows"].sort(key=lambda row: row["line"])

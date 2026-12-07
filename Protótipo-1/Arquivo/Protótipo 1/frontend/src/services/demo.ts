@@ -35,7 +35,13 @@ export type Invoice = SourcedRecord & WithAmount & {
 };
 
 type Payment = SourcedRecord & WithAmount & { invoice_id: string; paid_on: string };
-type Receipt = SourcedRecord & WithAmount & { invoice_id: string; received_on: string };
+const receiptKinds = ["receipt", "reversal", "credit_adjustment", "debit_adjustment"] as const;
+export type ReceiptKind = (typeof receiptKinds)[number];
+type Receipt = SourcedRecord & WithAmount & {
+  invoice_id: string;
+  received_on: string;
+  movement_kind?: ReceiptKind;
+};
 type ImportRecord = SourcedRecord & { filename: string; format: string; status: string };
 
 export type DemoDashboard = {
@@ -98,7 +104,8 @@ function isPayment(value: unknown): value is Payment {
 
 function isReceipt(value: unknown): value is Receipt {
   return isSourced(value) && hasAmount(value) && typeof value.invoice_id === "string" &&
-    isDate(value.received_on);
+    isDate(value.received_on) &&
+    (value.movement_kind === undefined || receiptKinds.some((kind) => kind === value.movement_kind));
 }
 
 function isImport(value: unknown): value is ImportRecord {

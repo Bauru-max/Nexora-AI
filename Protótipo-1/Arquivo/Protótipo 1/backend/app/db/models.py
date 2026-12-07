@@ -186,6 +186,20 @@ class Invoice(MonetaryRecord, Base):
     number: Mapped[str] = mapped_column(String(80))
     issued_on: Mapped[date]
     due_on: Mapped[date]
+    receivable_status: Mapped[str] = mapped_column(
+        String(12),
+        CheckConstraint(
+            "receivable_status IN ('unknown', 'open', 'cancelled') "
+            "AND (direction = 'receivable' OR receivable_status = 'unknown')",
+            name="receivable_status",
+        ),
+        server_default="unknown",
+    )
+    cancelled_on: Mapped[date | None] = mapped_column(CheckConstraint(
+        "(receivable_status = 'cancelled' AND cancelled_on IS NOT NULL AND cancelled_on >= issued_on) "
+        "OR (receivable_status <> 'cancelled' AND cancelled_on IS NULL)",
+        name="receivable_cancellation",
+    ))
 
     customer: Mapped[Customer | None] = relationship(viewonly=True)
     supplier: Mapped[Supplier | None] = relationship(viewonly=True)
@@ -212,6 +226,18 @@ class Receipt(MonetaryRecord, Base):
         *monetary_constraints(),
         invoice_reference(),
         CheckConstraint("invoice_direction = 'receivable'", name="invoice_direction"),
+        Index("uq_receipts_reversal_target", "company_id", "id", "invoice_id", "currency", unique=True),
+        ForeignKeyConstraint(
+            ["company_id", "reversal_of_id", "invoice_id", "currency"],
+            ["receipts.company_id", "receipts.id", "receipts.invoice_id", "receipts.currency"],
+            name="fk_receipts_reversal_original",
+        ),
+        CheckConstraint(
+            "(movement_kind = 'reversal' AND reversal_of_id IS NOT NULL AND reversal_of_id <> id) "
+            "OR (movement_kind IN ('receipt', 'credit_adjustment', 'debit_adjustment') "
+            "AND reversal_of_id IS NULL)",
+            name="financial_movement",
+        ),
     )
 
     invoice_id: Mapped[UUID] = mapped_column(Uuid)
@@ -219,6 +245,8 @@ class Receipt(MonetaryRecord, Base):
         String(16), default="receivable", server_default="receivable"
     )
     received_on: Mapped[date]
+    movement_kind: Mapped[str] = mapped_column(String(20), server_default="receipt")
+    reversal_of_id: Mapped[UUID | None] = mapped_column(Uuid)
 
     invoice: Mapped[Invoice] = relationship(viewonly=True)
 
@@ -265,3 +293,51 @@ class QualityDecision(TenantRecord, Base):
     status: Mapped[str] = mapped_column(String(20))
     prior_status: Mapped[str] = mapped_column(String(20))
     note: Mapped[str] = mapped_column(String(500))
+
+
+RECEIVABLE_STATUSES = ("new", "in_analysis", "confirmed", "discarded", "tracking", "resolved")
+
+
+class ReceivableOpportunity(TenantRecord, Base):
+    __tablename__ = "receivable_opportunities"
+    __table_args__ = (
+        *source_constraints(),
+        UniqueConstraint("company_id", "id"),
+        UniqueConstraint("company_id", "invoice_id"),
+        invoice_reference(),
+        CheckConstraint("invoice_direction = 'receivable'", name="invoice_direction"),
+        CheckConstraint(f"status IN {RECEIVABLE_STATUSES}", name="status"),
+        CheckConstraint("version >= 0", name="version"),
+    )
+
+    invoice_id: Mapped[UUID] = mapped_column(Uuid)
+    invoice_direction: Mapped[str] = mapped_column(String(16), server_default="receivable")
+    currency: Mapped[str] = mapped_column(String(3))
+    status: Mapped[str] = mapped_column(String(16), server_default="new")
+    version: Mapped[int] = mapped_column(server_default="0")
+    evaluated_on: Mapped[date]
+    snapshot_on: Mapped[date]
+    rules_version: Mapped[str] = mapped_column(String(40))
+    active: Mapped[bool]
+    snapshot: Mapped[dict] = mapped_column(JSON)
+
+
+class ReceivableDecision(TenantRecord, Base):
+    __tablename__ = "receivable_decisions"
+    __table_args__ = (
+        *source_constraints(),
+        tenant_reference("opportunity_id", "receivable_opportunities"),
+        UniqueConstraint("company_id", "opportunity_id", "version"),
+        CheckConstraint(f"status IN {RECEIVABLE_STATUSES}", name="status"),
+        CheckConstraint(f"prior_status IN {RECEIVABLE_STATUSES}", name="prior_status"),
+        CheckConstraint("version > 0 AND status <> prior_status", name="transition"),
+    )
+
+    opportunity_id: Mapped[UUID] = mapped_column(Uuid)
+    version: Mapped[int]
+    prior_status: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(16))
+    note: Mapped[str] = mapped_column(String(500))
+    reference_date: Mapped[date]
+    rules_version: Mapped[str] = mapped_column(String(40))
+    snapshot: Mapped[dict] = mapped_column(JSON)

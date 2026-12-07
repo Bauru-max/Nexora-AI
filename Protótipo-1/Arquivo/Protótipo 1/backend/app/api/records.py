@@ -77,6 +77,8 @@ class PaymentRecord(SettlementRecord):
 
 class ReceiptRecord(SettlementRecord):
     received_on: date
+    movement_kind: Literal["receipt", "reversal", "credit_adjustment", "debit_adjustment"]
+    reversal_of_id: UUID | None
 
 
 class ImportRecord(CompanyScopedRecord):

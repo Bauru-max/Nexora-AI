@@ -34,7 +34,9 @@ Inicialize o banco e carregue a Nexora Demo Company antes de iniciar o servidor.
 "$NEXORA_PYTHON" -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-O SQLite padrão é `data/nexora.sqlite3`, ignorado pelo Git. Para usar outro arquivo, exporte `NEXORA_DATABASE_URL` com um caminho absoluto no terminal antes de executar a migração, o seed e o backend. As consultas internas são somente leitura e destinam-se à demonstração em loopback.
+O SQLite padrão é `data/nexora.sqlite3`, ignorado pelo Git. Para usar outro arquivo, exporte `NEXORA_DATABASE_URL` com um caminho absoluto no terminal antes de executar a migração, o seed e o backend. Os serviços internos destinam-se à demonstração em loopback. A confirmação de importações e o registro de análises e decisões gravam no banco local.
+
+Se mudar a porta da API local, configure `NEXORA_BACKEND_PORT` no terminal do backend e `NEXORA_API_URL` no frontend. Se mudar a porta do frontend, configure `NEXORA_FRONTEND_PORT` nos dois serviços para as verificações de origem.
 
 - Saúde em [127.0.0.1:8000/health](http://127.0.0.1:8000/health).
 - Status em [127.0.0.1:8000/api/v1/status](http://127.0.0.1:8000/api/v1/status).
@@ -78,3 +80,7 @@ Na prévia, abra **Importações** e selecione uma das duas planilhas de `data/s
 ## Qualidade de Dados do Dia 4
 
 A central mostra as validações dos lotes confirmados. O [guia de qualidade](docs/DATA_QUALITY.md) explica o índice e o teste com os novos exemplos CSV e XLSX.
+
+## Recebimentos Vencidos do Dia 5
+
+Abra a [Central de Recebimentos Vencidos](http://127.0.0.1:3001/#recebimentos-vencidos) após migrar a base e confirmar uma importação sintética. O [guia de recebimentos](docs/RECEIVABLES.md) documenta os indicadores por moeda, as regras, os dados de teste e o fluxo de registro e auditoria.

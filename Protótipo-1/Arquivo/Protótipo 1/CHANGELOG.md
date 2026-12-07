@@ -1,5 +1,12 @@
 # Changelog
 
+## Dia 5 · 07/12/2026
+
+- Central de Recebimentos Vencidos com indicadores por moeda, envelhecimento do saldo, ranking de clientes, evidências e filtros de oportunidades.
+- Regras determinísticas para saldos a receber, pagamentos parciais, estornos, cancelamentos e ajustes explícitos. Registros inconsistentes seguem para revisão.
+- Oportunidades persistidas por empresa e fatura, com seis status, justificativa e auditoria transacional.
+- Importação compatível com os arquivos anteriores e novas amostras sintéticas em CSV e XLSX.
+
 ## Dia 2 · 07/12/2026
 
 - Fundação de dados com SQLAlchemy, SQLite e migração Alembic. Esquema preparado para PostgreSQL.

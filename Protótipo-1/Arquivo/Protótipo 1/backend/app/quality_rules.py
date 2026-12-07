@@ -6,11 +6,18 @@ import re
 import unicodedata
 from uuid import uuid5, NAMESPACE_URL
 
+from app.import_contracts import SUPPORTED_CURRENCIES
+
 
 SEVERITIES = ("critical", "high", "medium", "low")
 KINDS = {
     "fatura a pagar": "payable_invoice", "fatura a receber": "receivable_invoice",
     "pagamento": "payment", "recebimento": "receipt",
+}
+INVOICE_STATUSES = {"em aberto": "open", "aberta": "open", "cancelada": "cancelled"}
+MOVEMENT_KINDS = {
+    "recebimento": "receipt", "estorno": "reversal",
+    "ajuste a credito": "credit_adjustment", "ajuste a debito": "debit_adjustment",
 }
 CATEGORIES = {"operacional": "operacional", "servicos": "serviços", "produtos": "produtos",
               "tributos": "tributos", "financeiro": "financeiro", "outros": "outros"}
@@ -73,9 +80,10 @@ def parse_amount(value, reais):
 
 def normalize_fields(values, mapping):
     fields = {field: clean(values[index]) if index < len(values) else None for field, index in mapping.items()}
-    if fields.get("record_type"):
-        raw = key(fields["record_type"])
-        fields["record_type"] = KINDS.get(raw, raw)
+    for field, aliases in (("record_type", KINDS), ("invoice_status", INVOICE_STATUSES), ("movement_kind", MOVEMENT_KINDS)):
+        if fields.get(field):
+            raw = key(fields[field])
+            fields[field] = aliases.get(raw, raw)
     if fields.get("currency"):
         value = key(fields["currency"])
         fields["currency"] = "BRL" if value in {"r$", "real", "reais"} else value.upper()
@@ -107,11 +115,11 @@ def analyze(company, fingerprint, table, mapping, outcomes):
         for field in ("record_type", "reference", "currency", "transaction_date"):
             if not fields.get(field):
                 issue(field, "obrigatoriedade", "critical", "Campo obrigatório vazio.", "Preencha o campo na origem.")
-        for field in ("reference", "counterparty_reference", "invoice_reference"):
+        for field in ("reference", "counterparty_reference", "invoice_reference", "reversal_of"):
             value = fields.get(field)
             if value and (len(str(value)) > 120 or not re.fullmatch(r"[\w .:/-]+", str(value))):
                 issue(field, "documento", "high", "Identificador fora do formato aceito.", "Confirme a referência com o documento original.")
-        for field in ("transaction_date", "due_date"):
+        for field in ("transaction_date", "due_date", "cancelled_on"):
             value = fields.get(field)
             if value:
                 try:
@@ -130,8 +138,10 @@ def analyze(company, fingerprint, table, mapping, outcomes):
         except ValueError as error:
             normalized[amount_field] = None
             issue(amount_field, "ambiguidade" if "ambíguo" in str(error) else "valor", "critical", str(error), "Informe o valor com casas decimais explícitas.")
-        if fields.get("currency") not in ("BRL", None, ""):
-            issue("currency", "moeda", "high", "Moeda incompatível com o lote BRL.", "Confirme a moeda e mantenha o valor original.")
+        currencies = ("BRL",) if amount_field == "amount_brl" else SUPPORTED_CURRENCIES
+        if fields.get("currency") and fields["currency"] not in currencies:
+            issue("currency", "moeda", "high", "Moeda incompatível com a coluna de valor.",
+                  "Use amount_cents para BRL, USD ou EUR. A coluna amount_brl é exclusiva de BRL.")
         if fields.get("category"):
             category = CATEGORIES.get(key(fields["category"]))
             normalized["category"] = category

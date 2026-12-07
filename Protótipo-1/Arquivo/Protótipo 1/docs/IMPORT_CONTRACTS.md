@@ -1,4 +1,4 @@
-# Contrato de importação financeira v1
+# Contrato de importação financeira
 
 A importação local do Dia 3 cobre faturas a pagar e a receber, pagamentos e recebimentos para a Nexora Demo Company. O cadastro da contraparte deve existir antes da importação. O formulário sugere o mapeamento quando o cabeçalho usa os nomes canônicos. Para títulos personalizados, faça a associação no formulário.
 
@@ -15,9 +15,10 @@ A importação local do Dia 3 cobre faturas a pagar e a receber, pagamentos e re
 - `reference` identifica o registro no sistema de origem. As referências textuais aceitam 1 a 120 caracteres depois de remover espaços nas pontas.
 - `amount_cents` é um inteiro positivo de até 64 bits com sinal, em dígitos ASCII no arquivo. O leitor deve converter o texto diretamente em inteiro. Separe previamente o símbolo da moeda e os separadores de casas decimais e de milhares. Valores fracionários são rejeitados, sem arredondamento na ingestão.
 - Como alternativa a `amount_cents`, associe uma coluna a `amount_brl`. Use valores como `R$ 1.234,56`, com até duas casas. Valores em reais são convertidos exatamente para centavos com `Decimal`. Prefira texto em planilhas quando houver valores longos para preservar os dígitos originais.
-- `currency` é `BRL` nesta versão.
+- `currency` aceita `BRL`, `USD` ou `EUR`. Somente `BRL` pode usar `amount_brl`.
 - `transaction_date` informa emissão, pagamento ou recebimento em `AAAA-MM-DD` ou `DD/MM/AAAA`. `due_date` é obrigatória para faturas e fica vazia em movimentos.
 - `counterparty_reference` aponta para um fornecedor nas faturas a pagar ou cliente nas faturas a receber. `invoice_reference` aponta para uma fatura a pagar no pagamento ou a receber no recebimento. Em cada linha, preencha apenas a referência aplicável.
+- A extensão do Dia 5 acrescenta `invoice_status`, `cancelled_on`, `movement_kind` e `reversal_of`. As colunas são opcionais nos arquivos anteriores. Consulte as regras e exemplos de [recebimentos vencidos](RECEIVABLES.md).
 
 ## Exemplo fictício
 

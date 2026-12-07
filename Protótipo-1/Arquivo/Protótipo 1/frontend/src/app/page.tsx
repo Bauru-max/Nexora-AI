@@ -1,22 +1,12 @@
 import { Suspense } from "react";
 import { QualityWorkspace } from "../components/quality-workspace";
 import { ImportWorkspace } from "../components/import-workspace";
+import { ReceivablesWorkspace } from "../components/receivables-workspace";
 
 import { DashboardContent, DashboardLoading } from "../components/dashboard-content";
+import { DashboardNavigation } from "../components/dashboard-navigation";
 import styles from "../components/dashboard.module.css";
 import { StatusPanel, SystemStatus } from "../components/system-status";
-
-const navigation = [
-  { name: "Visão geral", icon: "▦", href: "#visao-geral" },
-  { name: "Discovery", icon: "◇", href: "#discovery" },
-  { name: "Importações", icon: "⇧", href: "#importacoes" },
-  { name: "Qualidade de Dados", icon: "◈", href: "#qualidade" },
-  { name: "Descobertas", icon: "◎", href: null },
-  { name: "Financeiro", icon: "↗", href: "#financeiro" },
-  { name: "Relatórios", icon: "▤", href: null },
-  { name: "Assistente IA", icon: "✧", href: null },
-  { name: "Configurações", icon: "⚙", href: null },
-];
 
 export default function Home() {
   return (
@@ -30,24 +20,7 @@ export default function Home() {
             <small>BALDO TECHNOLOGIES</small>
           </span>
         </a>
-        <nav className={styles.navigation} aria-label="Navegação principal">
-          <ul>
-            {navigation.map(({ name, icon, href }) => (
-              <li key={name}>
-                {href ? (
-                  <a href={href} className={styles.navItem} aria-current={href === "#visao-geral" ? "page" : undefined}>
-                    <span className={styles.navIcon} aria-hidden="true">{icon}</span>{name}
-                  </a>
-                ) : (
-                  <span className={styles.navItem} aria-disabled="true">
-                    <span className={styles.navIcon} aria-hidden="true">{icon}</span>{name}
-                    <small>Indisponível</small>
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <DashboardNavigation />
         <p className={styles.sidebarFooter} lang="en">Intelligence that drives profit.</p>
       </aside>
       <main className={styles.main} id="visao-geral" tabIndex={-1}>
@@ -70,6 +43,7 @@ export default function Home() {
           </Suspense>
           <ImportWorkspace />
           <QualityWorkspace />
+          <ReceivablesWorkspace />
         </div>
       </main>
     </div>

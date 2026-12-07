@@ -74,7 +74,7 @@ def check_services(node, backend_env):
             "--host", "127.0.0.1", "--port", str(api_port),
         ],
         cwd=ROOT / "backend",
-        env=backend_env,
+        env={**backend_env, "NEXORA_BACKEND_PORT": str(api_port)},
     )
     try:
         health = json.loads(fetch(f"{api_url}/health", api))
@@ -103,7 +103,8 @@ def check_services(node, backend_env):
             [node, "node_modules/next/dist/bin/next", "start",
              "--hostname", "127.0.0.1", "--port", str(web_port)],
             cwd=ROOT / "frontend",
-            env={**os.environ, "NEXORA_API_URL": api_url, "NEXT_TELEMETRY_DISABLED": "1"},
+            env={**os.environ, "NEXORA_API_URL": api_url, "NEXORA_FRONTEND_PORT": str(web_port),
+                 "NEXT_TELEMETRY_DISABLED": "1"},
         )
         try:
             page = fetch(web_url, web)
@@ -117,11 +118,19 @@ def check_services(node, backend_env):
                 "Nexora Demo Company",
                 "Dados fictícios",
                 "Registros financeiros",
+                "Recebimentos Vencidos",
             ):
                 if label not in page:
                     raise AssertionError(f"Missing page label: {label}")
             if "Backend indisponível" in page:
                 raise AssertionError("Frontend reported an unavailable API while it was online.")
+
+            report = json.loads(fetch(f"{web_url}/api/receivables?reference_date=2026-12-07", web))
+            if report != {
+                "reference_date": "2026-12-07", "rules_version": "receivables-v1",
+                "currencies": [], "opportunities": [], "reviews": [], "inactive_opportunities": [],
+            }:
+                raise AssertionError(f"Unexpected empty receivables report through the frontend: {report!r}")
 
             stop(api)
             page = fetch(web_url, web)

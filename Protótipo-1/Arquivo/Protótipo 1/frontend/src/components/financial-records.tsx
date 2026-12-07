@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import type { ReceiptKind } from "../services/demo";
 import styles from "./dashboard.module.css";
 
 type PaginationProps = {
@@ -24,7 +25,7 @@ export type InvoiceRow = {
 
 export type MovementRow = {
   id: string;
-  kind: "payment" | "receipt";
+  kind: "payment" | ReceiptKind;
   invoiceNumber: string;
   bookedOn: string;
   amountCents: string;
@@ -33,6 +34,13 @@ export type MovementRow = {
 };
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeZone: "UTC" });
+const movementLabels: Record<MovementRow["kind"], string> = {
+  payment: "Pagamento",
+  receipt: "Recebimento",
+  reversal: "Estorno de recebimento",
+  credit_adjustment: "Ajuste credor",
+  debit_adjustment: "Ajuste devedor",
+};
 
 function formatDate(isoDate: string | null) {
   return isoDate ? dateFormat.format(new Date(isoDate)) : "Sem data";
@@ -158,6 +166,9 @@ export function MovementsList({ movements }: { movements: MovementRow[] }) {
             <option value="all">Todas</option>
             <option value="payment">Pagamentos</option>
             <option value="receipt">Recebimentos</option>
+            <option value="reversal">Estornos</option>
+            <option value="credit_adjustment">Ajustes credores</option>
+            <option value="debit_adjustment">Ajustes devedores</option>
           </select>
         </div>
       </div>
@@ -169,7 +180,7 @@ export function MovementsList({ movements }: { movements: MovementRow[] }) {
                 {movement.kind === "payment" ? "↗" : "↙"}
               </span>
               <div className={styles.movementBody}>
-                <strong>{movement.kind === "payment" ? "Pagamento" : "Recebimento"}</strong>
+                <strong>{movementLabels[movement.kind]}</strong>
                 <details className={styles.recordDetails}>
                   <summary>{movement.invoiceNumber} · {formatDate(movement.bookedOn)}</summary>
                   <small>Origem: {movement.sourceReference}</small>

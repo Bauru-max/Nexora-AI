@@ -1,5 +1,32 @@
 # Status do projeto
 
+## 07/12/2026 · Dia 5 · Recebimentos Vencidos
+
+- O proprietário confirmou no GitHub a `main` em `87de435`, os commits `5326f87` e `f7da827`, a tag `nexora-dia-4` no mesmo ponto e o repositório privado. Os 49 testes anteriores passaram antes da implementação.
+- A central analisa faturas a receber importadas por data de referência e moeda. Inclui oito faixas de atraso, saldos elegíveis, ranking e concentração, prioridades, confiabilidade, evidências e registros para revisão. As regras e o denominador do índice estão no [guia de Recebimentos Vencidos](RECEIVABLES.md).
+- A migração `0004_receivables` acrescentou a situação das faturas, cancelamentos datados, a natureza dos recebimentos e o vínculo com o recebimento estornado. As tabelas `receivable_opportunities` e `receivable_decisions` guardam o fluxo humano, a evidência e a versão das regras. Reprocessar preserva identificador e histórico. O encerramento do fluxo não altera os indicadores financeiros sem movimento de origem.
+- O SQLite local foi migrado com cópia prévia. Foram preservados 3 lotes, 103 faturas, 50 recebimentos, 1 validação de qualidade e o histórico existente. `alembic check` e `PRAGMA foreign_key_check` passaram. A verificação também cobriu ida e volta em SQLite vazio e geração de DDL para PostgreSQL.
+- A suíte completa passou com 79 testes de backend e 17 de frontend. Build Webpack, TypeScript e integração com servidores reais passaram em Python normal e otimizado. O aviso preexistente do Node sobre o tipo de módulo aparece também no novo teste JavaScript.
+- No Chrome, CSV e XLSX foram selecionados, validados e confirmados pela interface em SQLite sintético separado. Cada lote teve 19 linhas aceitas e 3 rejeitadas. Os dois lotes produziram 10 oportunidades e 10 registros para revisão. Com data de referência em 07/12/2026, os saldos vencidos foram R$ 16.900,00 e USD 5.000,00. Foram conferidos o estorno, os filtros, a auditoria após reprocessamento e a permanência do saldo após encerrar uma oportunidade. O painel foi inspecionado em 1440 px e 390 px, com Hot Reload conectado.
+- Frontend com Hot Reload em [127.0.0.1:3001/#recebimentos-vencidos](http://127.0.0.1:3001/#recebimentos-vencidos) e API em [127.0.0.1:8000/health](http://127.0.0.1:8000/health). As validações de origem do Dia 4 foram preservadas.
+- As pendências do proprietário para XLSX, revisão humana e trilha de auditoria do Dia 4 continuam abertas. O commit do Dia 5 é local e o push depende de autorização.
+
+### Inventário do Dia 5
+
+**17 arquivos criados**
+
+- Banco e backend `backend/alembic/versions/0004_receivables.py`, `backend/app/api/receivables.py`, `backend/app/receivables.py`, `backend/app/receivables_rules.py`.
+- Interface `frontend/src/app/api/receivables/[[...parts]]/route.ts`, `frontend/src/components/dashboard-navigation.tsx`, `frontend/src/components/receivables-detail.tsx`, `frontend/src/components/receivables-workspace.module.css`, `frontend/src/components/receivables-workspace.tsx` e `frontend/src/services/receivables.ts`.
+- Testes `backend/tests/test_receivables_api.py`, `backend/tests/test_receivables_import.py`, `backend/tests/test_receivables_rules.py` e `frontend/tests/receivables.test.mjs`.
+- Amostras e guia `data/synthetic/receivables-day5.csv`, `data/synthetic/receivables-day5.xlsx` e `docs/RECEIVABLES.md`.
+
+**18 arquivos modificados**
+
+- Backend `backend/app/api/records.py`, `backend/app/db/models.py`, `backend/app/db/session.py`, `backend/app/import_contracts.py`, `backend/app/import_files.py`, `backend/app/main.py` e `backend/app/quality_rules.py`.
+- Frontend `frontend/src/app/page.tsx`, `frontend/src/components/dashboard-content.tsx`, `frontend/src/components/dashboard.module.css`, `frontend/src/components/financial-records.tsx`, `frontend/src/components/import-workspace.tsx` e `frontend/src/services/demo.ts`.
+- Teste integrado `scripts/smoke_test.py`.
+- Documentação `CHANGELOG.md`, `README.md`, `docs/IMPORT_CONTRACTS.md` e `docs/PROJECT_STATUS.md`.
+
 ## 07/12/2026 · Correção da origem de envio do Dia 4
 
 Os logs do Next.js registravam HTTP 403 sem POST correspondente no FastAPI. No Chrome, o cabeçalho Origin e o Host indicavam `127.0.0.1:3001`, enquanto a URL interna do Next.js usava `localhost:3001`. A comparação anterior usava essa URL interna.

@@ -5,9 +5,11 @@ from functools import lru_cache
 import os
 from pathlib import Path
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, update
 from sqlalchemy.engine import Engine, URL, make_url
 from sqlalchemy.orm import Session
+
+from app.db.models import Company
 
 SQLITE_PATH = Path(__file__).resolve().parents[3] / "data" / "nexora.sqlite3"
 
@@ -54,3 +56,11 @@ def new_session() -> Session:
 def get_session() -> Iterator[Session]:
     with new_session() as session:
         yield session
+
+
+def lock_company(session: Session, company_id) -> bool:
+    """Serialize import and detector writes for a company until transaction end."""
+    result = session.execute(update(Company).where(Company.id == company_id).values(
+        id=Company.id, updated_at=Company.updated_at,
+    ))
+    return result.rowcount == 1

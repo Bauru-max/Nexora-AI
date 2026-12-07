@@ -8,18 +8,24 @@ const fields = {
   record_type: "Tipo", reference: "Referência", currency: "Moeda", transaction_date: "Data do registro",
   due_date: "Vencimento", counterparty_reference: "Referência da contraparte",
   invoice_reference: "Referência da fatura", amount_cents: "Valor em centavos", amount_brl: "Valor em reais",
+  invoice_status: "Situação da fatura a receber", cancelled_on: "Data do cancelamento",
+  movement_kind: "Natureza do recebimento", reversal_of: "Referência do recebimento estornado",
 };
 const types: Record<string, string> = {
   payable_invoice: "Fatura a pagar", receivable_invoice: "Fatura a receber", payment: "Pagamento", receipt: "Recebimento",
 };
-type Row = { line: number; reference?: string; date?: string; type?: string; amount_cents?: string; error?: string };
+type Row = { line: number; reference?: string; date?: string; type?: string; amount_cents?: string; currency?: string; error?: string };
 type Report = { sheet: string; rows: Row[]; accepted: number; rejected: number };
 type Preview = Report & { columns: string[]; mapping: Record<string, number>; ready: boolean; fingerprint?: string; id?: string };
 type Batch = { id: string; filename: string; created_at: string; status: string; report: Report | null };
 
-function cents(value: string) {
+const locale = "pt-BR";
+
+function cents(value: string, currency = "BRL") {
   const digits = value.padStart(3, "0");
-  return "R$ " + BigInt(digits.slice(0, -2)).toLocaleString("pt-BR") + "," + digits.slice(-2);
+  const amount = BigInt(digits.slice(0, -2));
+  const format = new Intl.NumberFormat(locale, { style: "currency", currency });
+  return format.formatToParts(amount).map((part) => part.type === "fraction" ? digits.slice(-2) : part.value).join("");
 }
 
 function Results({ report }: { report: Report }) {
@@ -29,7 +35,7 @@ function Results({ report }: { report: Report }) {
       <table><thead><tr><th>Linha</th><th>Referência</th><th>Data</th><th>Valor</th><th>Resultado</th></tr></thead>
         <tbody>{report.rows.map((row) => <tr key={row.line}>
           <td>{row.line}</td><td>{row.reference ?? "—"}</td><td>{row.date?.split("-").reverse().join("/") ?? "—"}</td>
-          <td>{row.amount_cents ? cents(row.amount_cents) : "—"}</td>
+          <td>{row.amount_cents ? cents(row.amount_cents, row.currency) : "—"}</td>
           <td>{row.error ?? types[row.type ?? ""]}</td>
         </tr>)}</tbody>
       </table>

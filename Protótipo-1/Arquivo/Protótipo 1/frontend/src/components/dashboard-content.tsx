@@ -67,7 +67,7 @@ function LoadedDashboard({ data }: { data: DemoDashboard }) {
     })),
     ...receipts.map((receipt) => ({
       id: receipt.id,
-      kind: "receipt" as const,
+      kind: receipt.movement_kind ?? "receipt",
       invoiceNumber: invoiceNumbers.get(receipt.invoice_id) ?? "Fatura vinculada",
       bookedOn: receipt.received_on,
       amountCents: receipt.amount_cents,
@@ -112,7 +112,7 @@ function LoadedDashboard({ data }: { data: DemoDashboard }) {
       <section className={styles.section} id="discovery" aria-labelledby="discovery-heading">
         <header className={styles.sectionHeader}>
           <h2 id="discovery-heading">Discovery</h2>
-          <span className={styles.scopeLabel}>Detecção indisponível</span>
+          <a className={styles.scopeLabel} href="#recebimentos-vencidos">Recebimentos Vencidos</a>
         </header>
         <div className={styles.catalogGrid}>
           <details className={styles.catalogPanel}>

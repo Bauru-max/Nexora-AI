@@ -95,7 +95,7 @@
 
 a.navItem:hover { background: var(--nexora-navy); color: var(--nexora-white); }
 
-.navItem[aria-current="page"] {
+.navItem[aria-current="location"] {
   border-color: #65e5b536;
   background: #65e5b519;
   color: var(--nexora-mint);
