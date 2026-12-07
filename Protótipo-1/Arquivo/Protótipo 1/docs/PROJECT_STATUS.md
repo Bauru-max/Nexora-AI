@@ -6,7 +6,18 @@ Os logs do Next.js registravam HTTP 403 sem POST correspondente no FastAPI. No C
 
 Os dois proxies de mutação validam a origem contra o Host público, limitado a `127.0.0.1` e `localhost` na porta configurada, 3001 por padrão. Cada origem deve corresponder ao host que recebeu a requisição. Referer local é aceito apenas na ausência de Origin, e Fetch Metadata não pode indicar outra origem. A API continua atrás do proxy e mantém sua proteção de origem.
 
-Os 38 testes anteriores e os 11 testes de regressão passaram. No Chrome, as prévias do CSV e do XLSX passaram na porta 3001. Em SQLite sintético isolado, o Chrome confirmou ambos os lotes. O CSV teve 3 aceitos e 5 rejeitados. O XLSX seguinte teve 2 aceitos e 6 rejeitados, incluindo a referência compartilhada. Uma origem externa, uma origem opaca e um alias diferente do Host retornaram 403. A validação manual do fundador está pendente.
+Os 38 testes anteriores e os 11 testes de regressão passaram. No Chrome, as prévias do CSV e do XLSX passaram na porta 3001. Em SQLite sintético isolado, o Chrome confirmou ambos os lotes. O CSV teve 3 aceitos e 5 rejeitados. O XLSX seguinte teve 2 aceitos e 6 rejeitados, incluindo a referência compartilhada. Uma origem externa, uma origem opaca e um alias diferente do Host retornaram 403. A validação manual do fundador está registrada abaixo.
+
+### Validação manual informada pelo fundador
+
+- [x] Importação CSV aprovada.
+- [x] Correção do erro de origem aprovada.
+- [x] Central de Qualidade aprovada.
+- [ ] Importação XLSX pendente de teste manual.
+- [ ] Fluxo de revisão humana pendente de teste manual.
+- [ ] Histórico de auditoria pendente de teste manual.
+
+Os 38 testes do backend e os 11 testes do frontend passaram na revalidação anterior ao push. A migração `0003_quality` está no head, sem divergências com os modelos. A revisão de segurança inspecionou os controles locais e o conteúdo versionado, incluindo as amostras sintéticas. O Dia 5 aguarda autorização.
 
 ## 07/12/2026 · Dia 4 · Qualidade de Dados
 
