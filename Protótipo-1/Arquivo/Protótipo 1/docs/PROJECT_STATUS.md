@@ -1,5 +1,13 @@
 # Status do projeto
 
+## 07/12/2026 · Correção da origem de envio do Dia 4
+
+Os logs do Next.js registravam HTTP 403 sem POST correspondente no FastAPI. No Chrome, o cabeçalho Origin e o Host indicavam `127.0.0.1:3001`, enquanto a URL interna do Next.js usava `localhost:3001`. A comparação anterior usava essa URL interna.
+
+Os dois proxies de mutação validam a origem contra o Host público, limitado a `127.0.0.1` e `localhost` na porta configurada, 3001 por padrão. Cada origem deve corresponder ao host que recebeu a requisição. Referer local é aceito apenas na ausência de Origin, e Fetch Metadata não pode indicar outra origem. A API continua atrás do proxy e mantém sua proteção de origem.
+
+Os 38 testes anteriores e os 11 testes de regressão passaram. No Chrome, as prévias do CSV e do XLSX passaram na porta 3001. Em SQLite sintético isolado, o Chrome confirmou ambos os lotes. O CSV teve 3 aceitos e 5 rejeitados. O XLSX seguinte teve 2 aceitos e 6 rejeitados, incluindo a referência compartilhada. Uma origem externa, uma origem opaca e um alias diferente do Host retornaram 403. A validação manual do fundador está pendente.
+
 ## 07/12/2026 · Dia 4 · Qualidade de Dados
 
 - [x] Dia 3 sincronizado no commit `72a335a` e tag `nexora-dia-3` antes de alterar a árvore. Os 28 testes iniciais passaram.

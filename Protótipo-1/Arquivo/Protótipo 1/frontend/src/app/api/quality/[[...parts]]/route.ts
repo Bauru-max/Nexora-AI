@@ -1,3 +1,5 @@
+import { allowsBrowserMutation } from "../../../../services/browser-origin";
+
 type Context = { params: Promise<{ parts?: string[] }> };
 
 async function proxy(request: Request, context: Context) {
@@ -6,8 +8,7 @@ async function proxy(request: Request, context: Context) {
   if (!length || parts.some((part) => !/^[0-9a-f-]{36}$/i.test(part))) {
     return Response.json({ detail: "Consulta inválida." }, { status: 400 });
   }
-  const origin = request.headers.get("origin");
-  if (request.method === "POST" && (origin !== new URL(request.url).origin ||
+  if (request.method === "POST" && (!allowsBrowserMutation(request.headers) ||
        !request.headers.get("content-type")?.startsWith("application/json"))) {
     return Response.json({ detail: "Origem da revisão inválida." }, { status: 403 });
   }

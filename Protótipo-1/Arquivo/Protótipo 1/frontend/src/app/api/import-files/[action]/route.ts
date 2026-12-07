@@ -1,3 +1,5 @@
+import { allowsBrowserMutation } from "../../../../services/browser-origin";
+
 type Context = { params: Promise<{ action: string }> };
 
 async function proxy(request: Request, context: Context) {
@@ -6,8 +8,7 @@ async function proxy(request: Request, context: Context) {
   if (!(method === "GET" ? action === "history" : ["preview", "confirm"].includes(action))) {
     return Response.json({ detail: "Operação indisponível." }, { status: 404 });
   }
-  const origin = request.headers.get("origin");
-  if (method === "POST" && origin !== null && origin !== new URL(request.url).origin) {
+  if (method === "POST" && !allowsBrowserMutation(request.headers)) {
     return Response.json({ detail: "Origem do envio inválida." }, { status: 403 });
   }
   const suffix = action === "history" ? "" : "/" + action;
