@@ -1,38 +1,52 @@
 @import "tailwindcss";
 
-@theme {
-  --color-mint: #65e5b5;
-  --color-muted: #b5c4d5;
+:root {
+  --nexora-deep: #080F1C;
+  --nexora-navy: #101D30;
+  --nexora-mint: #65E5B5;
+  --nexora-white: #FFFFFF;
+  --nexora-muted: #B5C4D5;
 }
 
 body {
-  color: #fff;
-  background: radial-gradient(ellipse at 68% 22%, #132941 0%, transparent 66%), #080f1c;
-  font-family: system-ui, sans-serif;
+  background: #f3f6f8;
+  color: var(--nexora-navy);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.brand-mark {
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 1px solid #65e5b5;
-  transform: rotate(45deg) scale(0.7);
-  background: linear-gradient(135deg, #65e5b5 50%, transparent 50%);
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #197e69;
+  outline-offset: 3px;
 }
-
-.hero-title {
-  font-size: clamp(3rem, 9vw, 7.25rem);
-  font-weight: 750;
-  letter-spacing: -0.085em;
-  line-height: 0.96;
-}
-
-.hero-title span { color: #65e5b5; }
 
 .status-panel {
-  border: 1px solid #ffffff24;
+  width: min(100%, 18rem);
+  border: 1px solid #b5c4d53b;
   border-radius: 1rem;
-  background: #101d30;
-  padding: 1.5rem;
+  background: #101d30cc;
+  padding: 1rem 1.15rem;
+}
+
+.status-title {
+  color: var(--nexora-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.status-result {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-block: 0.45rem 0.7rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.status-environment {
+  padding-top: 0.65rem;
+  border-top: 1px solid #b5c4d526;
+  color: var(--nexora-muted);
+  font-size: 0.75rem;
 }
 
 .status-dot {
@@ -40,12 +54,12 @@ body {
   height: 0.55rem;
   flex: none;
   border-radius: 50%;
-  background: #b5c4d5;
+  background: var(--nexora-muted);
 }
 
 .status-dot[data-state="operational"] {
-  background: #65e5b5;
-  box-shadow: 0 0 1rem #65e5b580;
+  background: var(--nexora-mint);
+  box-shadow: 0 0 0 0.3rem #65e5b51f;
 }
 
 .status-dot[data-state="unavailable"] { background: #ffc080; }

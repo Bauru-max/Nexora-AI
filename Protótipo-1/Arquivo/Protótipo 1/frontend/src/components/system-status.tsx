@@ -11,14 +11,14 @@ const statusLabels: Record<StatusState, string> = {
 export function StatusPanel({ state }: { state: StatusState }) {
   return (
     <section className="status-panel" aria-labelledby="status-heading">
-      <h2 id="status-heading" className="text-sm font-medium text-muted">
+      <h2 id="status-heading" className="status-title">
         Status do sistema
       </h2>
-      <p className="mt-3 flex items-center gap-3 text-xl font-semibold" role="status">
+      <p className="status-result" role="status">
         <span className="status-dot" data-state={state} aria-hidden="true" />
         {statusLabels[state]}
       </p>
-      <p className="mt-5 border-t border-white/10 pt-4 text-sm text-muted">
+      <p className="status-environment">
         Ambiente de desenvolvimento
       </p>
     </section>

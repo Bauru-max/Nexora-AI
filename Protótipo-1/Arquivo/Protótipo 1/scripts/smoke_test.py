@@ -8,6 +8,7 @@ import shutil
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from threading import Thread
 import time
 from urllib.error import URLError
@@ -59,11 +60,7 @@ def stop(process):
             process.wait()
 
 
-def main():
-    node = shutil.which("node")
-    if node is None:
-        raise RuntimeError("Add Node.js to PATH before running the smoke test.")
-
+def check_services(node, backend_env):
     api_port = available_port()
     web_port = available_port()
     while web_port == api_port:
@@ -77,6 +74,7 @@ def main():
             "--host", "127.0.0.1", "--port", str(api_port),
         ],
         cwd=ROOT / "backend",
+        env=backend_env,
     )
     try:
         health = json.loads(fetch(f"{api_url}/health", api))
@@ -93,6 +91,14 @@ def main():
         }:
             raise AssertionError(f"Unexpected system status response: {status!r}")
 
+        companies_path = f"{api_url}/api/v1/internal/companies"
+        company = json.loads(fetch(f"{companies_path}/demo", api))
+        if company["name"] != "Nexora Demo Company" or company["counts"] != {
+            "customers": 30, "suppliers": 20, "invoices": 100, "payments": 50,
+            "receipts": 50, "imports": 1, "findings": 0, "evidence": 0,
+        }:
+            raise AssertionError(f"Unexpected demo company response: {company!r}")
+
         web = subprocess.Popen(
             [node, "node_modules/next/dist/bin/next", "start",
              "--hostname", "127.0.0.1", "--port", str(web_port)],
@@ -108,6 +114,9 @@ def main():
                 "Intelligence that drives profit.",
                 "Ambiente de desenvolvimento",
                 "Operacional",
+                "Nexora Demo Company",
+                "Dados fictícios",
+                "Registros financeiros",
             ):
                 if label not in page:
                     raise AssertionError(f"Missing page label: {label}")
@@ -115,7 +124,8 @@ def main():
                 raise AssertionError("Frontend reported an unavailable API while it was online.")
 
             stop(api)
-            if "Backend indisponível" not in fetch(web_url, web):
+            page = fetch(web_url, web)
+            if "Backend indisponível" not in page or "Base de demonstração indisponível" not in page:
                 raise AssertionError("Frontend did not report that the API was offline.")
 
             with HTTPServer(("127.0.0.1", api_port), IncompleteStatusHandler) as stub:
@@ -133,7 +143,23 @@ def main():
     finally:
         stop(api)
 
-    print("Smoke test passed: health, system status, and frontend with valid, offline, and incomplete API responses.")
+
+def main():
+    node = shutil.which("node")
+    if node is None:
+        raise RuntimeError("Add Node.js to PATH before running the smoke test.")
+
+    with TemporaryDirectory(prefix="nexora-smoke-") as directory:
+        database = Path(directory) / "demo.sqlite3"
+        backend_env = {**os.environ, "NEXORA_DATABASE_URL": f"sqlite:///{database}"}
+        subprocess.run(
+            [sys.executable, "-m", "alembic", "-c", "backend/alembic.ini", "upgrade", "head"],
+            cwd=ROOT, env=backend_env, check=True,
+        )
+        subprocess.run([sys.executable, "-m", "app.seed"], cwd=ROOT / "backend", env=backend_env, check=True)
+        check_services(node, backend_env)
+
+    print("Smoke test passed: health, system status, demo records, and unavailable or incomplete API responses.")
 
 
 if __name__ == "__main__":

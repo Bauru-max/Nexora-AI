@@ -1,33 +1,72 @@
 import { Suspense } from "react";
 
+import { DashboardContent, DashboardLoading } from "../components/dashboard-content";
+import styles from "../components/dashboard.module.css";
 import { StatusPanel, SystemStatus } from "../components/system-status";
+
+const navigation = [
+  { name: "Visão geral", icon: "▦", href: "#visao-geral" },
+  { name: "Discovery", icon: "◇", href: "#discovery" },
+  { name: "Importações", icon: "⇧", href: null },
+  { name: "Descobertas", icon: "◎", href: null },
+  { name: "Financeiro", icon: "↗", href: "#financeiro" },
+  { name: "Relatórios", icon: "▤", href: null },
+  { name: "Assistente IA", icon: "✧", href: null },
+  { name: "Configurações", icon: "⚙", href: null },
+];
 
 export default function Home() {
   return (
-    <div className="shell mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-6 sm:px-10">
-      <header className="flex items-center gap-3 border-b border-white/10 py-7">
-        <span className="brand-mark" aria-hidden="true" />
-        <span className="text-xs font-semibold tracking-[0.25em]">
-          BALDO TECHNOLOGIES
-        </span>
-      </header>
-      <main className="grid flex-1 content-center items-end gap-12 py-20 md:grid-cols-[1fr_19rem] md:py-28">
-        <div>
-          <p className="mb-6 text-xs font-semibold tracking-[0.22em] text-mint uppercase">
-            Nexora Discovery V0.1
-          </p>
-          <h1 className="hero-title">NEXORA <span>AI</span></h1>
-          <p className="mt-7 text-lg text-muted sm:text-2xl" lang="en">
-            Intelligence that drives profit.
-          </p>
+    <div className={styles.shell}>
+      <a className={styles.skipLink} href="#visao-geral">Pular para o conteúdo</a>
+      <aside className={styles.sidebar}>
+        <a className={styles.brand} href="#visao-geral" aria-label="Nexora AI, visão geral">
+          <span className={styles.brandIcon} aria-hidden="true"><span /></span>
+          <span>
+            <strong>NEXORA <b>AI</b></strong>
+            <small>BALDO TECHNOLOGIES</small>
+          </span>
+        </a>
+        <nav className={styles.navigation} aria-label="Navegação principal">
+          <ul>
+            {navigation.map(({ name, icon, href }) => (
+              <li key={name}>
+                {href ? (
+                  <a href={href} className={styles.navItem} aria-current={href === "#visao-geral" ? "page" : undefined}>
+                    <span className={styles.navIcon} aria-hidden="true">{icon}</span>{name}
+                  </a>
+                ) : (
+                  <span className={styles.navItem} aria-disabled="true">
+                    <span className={styles.navIcon} aria-hidden="true">{icon}</span>{name}
+                    <small>Indisponível</small>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className={styles.sidebarFooter} lang="en">Intelligence that drives profit.</p>
+      </aside>
+      <main className={styles.main} id="visao-geral" tabIndex={-1}>
+        <div className={styles.topbar}>
+          <span>Nexora Discovery V0.1</span>
+          <span className={styles.demoPill}>Ambiente de demonstração</span>
         </div>
-        <Suspense fallback={<StatusPanel state="loading" />}>
-          <SystemStatus />
-        </Suspense>
+        <div className={styles.content}>
+          <header className={styles.hero}>
+            <div>
+              <h1>Visão geral</h1>
+              <p>Consulte os registros financeiros da empresa de demonstração.</p>
+            </div>
+            <Suspense fallback={<StatusPanel state="loading" />}>
+              <SystemStatus />
+            </Suspense>
+          </header>
+          <Suspense fallback={<DashboardLoading />}>
+            <DashboardContent />
+          </Suspense>
+        </div>
       </main>
-      <footer className="border-t border-white/10 py-6 text-xs text-muted" lang="en">
-        Building the future through intelligence.
-      </footer>
     </div>
   );
 }

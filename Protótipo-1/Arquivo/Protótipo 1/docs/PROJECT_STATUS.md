@@ -1,5 +1,75 @@
 # Status do projeto
 
+## 07/12/2026 · Preparação do repositório GitHub
+
+O `origin` local aponta para o repositório oficial `Bauru-max/Nexora-AI`. A branch `main` contém o checkpoint do Dia 1 e a entrega do Dia 2. A árvore preparada tem 50 arquivos da raiz operacional, sob `Protótipo-1/Arquivo/Protótipo 1/` na raiz Git.
+
+O `.gitignore` da aplicação exclui as configurações locais, bancos, credenciais em arquivos e dependências. O ZIP e as cópias externas à raiz operacional foram excluídos localmente. A auditoria do histórico e da árvore preparada não identificou credenciais ou artefatos locais. `.env.example` contém apenas valores ilustrativos.
+
+O teste de leitura por HTTPS ficou pendente de autenticação do Git local. O primeiro push aguarda autorização do fundador.
+
+## 07/12/2026 · Dia 2 · Fundação de dados e persistência
+
+A raiz oficial é `Arquivo/Protótipo 1`. O checkpoint local `nexora-dia-1` aponta para `ff58ed9` e contém apenas os 32 arquivos revisados do Dia 1. As cópias arquivadas foram preservadas.
+
+**Conclusão técnica estimada em 100% do escopo do Dia 2.** As seis missões foram verificadas no ambiente local. O Dia 3 aguarda autorização.
+
+### Checklist de desenvolvimento
+
+- [x] Confirmar a raiz oficial, revisar o `AGENTS.md` e registrar o checkpoint local do Dia 1.
+- [x] Recriar o ambiente virtual na raiz operacional e abrir a prévia Webpack em `http://127.0.0.1:3001/`. O build do Dia 1 continua em `http://127.0.0.1:3000/`.
+- [x] Configurar SQLAlchemy, SQLite e Alembic com preparação para PostgreSQL e validar o DDL offline.
+- [x] Implementar as entidades, a separação por empresa, a proveniência e a precisão monetária.
+- [x] Preparar e testar o contrato de importação CSV/XLSX.
+- [x] Carregar os registros fictícios da Nexora Demo Company e validar as consultas internas no backend local.
+- [x] Evoluir a página para o dashboard e preservar a indicação de status.
+- [x] Executar os testes, verificar o dashboard no navegador e registrar o resultado.
+
+### Diretrizes técnicas revisadas
+
+- Interface em português brasileiro, código em inglês, dependências fixadas e decisões registradas.
+- Dados exclusivamente sintéticos e execução local. Instalações globais, publicação e envio de dados do projeto a serviços externos exigem autorização.
+- Valores monetários em centavos inteiros ou `Decimal`, com origem preservada e regras explícitas de arredondamento. Evitar dupla contagem e separar valores identificados, potencialmente recuperáveis, confirmados, recuperados e economizados. Evidência registrada é necessária para confirmar recuperação.
+- Tratar futuras entradas de importação como dados não confiáveis e manter o cálculo independente de modelos de linguagem.
+- Testar, registrar os resultados observados e consultar o roadmap antes de iniciar outra etapa. O `AGENTS.md`, o roadmap e a autorização desta etapa oferecem o escopo necessário. O prompt mestre literal segue indisponível.
+
+### Serviços e demonstração
+
+- Dashboard do Dia 2 em modo de desenvolvimento Webpack com Hot Reload. [http://127.0.0.1:3001/](http://127.0.0.1:3001/)
+- FastAPI com o SQLite migrado e preenchido com a Nexora Demo Company. [Saúde](http://127.0.0.1:8000/health) · [Consulta da empresa fictícia](http://127.0.0.1:8000/api/v1/internal/companies/demo)
+- Build anterior do frontend, servido separadamente para preservar o acesso durante as alterações. [http://127.0.0.1:3000/](http://127.0.0.1:3000/)
+- O dashboard exibe 30 clientes, 20 fornecedores, 100 faturas, 50 pagamentos, 50 recebimentos e um lote de origem. Os dados foram gerados com cenários reproduzíveis de vencimento, pagamentos parciais, possíveis duplicidades e divergências. Os registros aparecem como dados fictícios. Descobertas e evidências ficaram vazias na carga.
+
+### Resultados e correções
+
+- O ambiente Python foi recriado na `.venv` da raiz oficial. Os comandos do README usam o caminho novo. `pip check` passou e as 26 dependências aplicáveis ao Mac coincidem com as versões fixadas.
+- `pytest -W error` aprovou 24 testes, incluindo os dois contratos do Dia 1. A cobertura exercitou persistência após reabertura, carga repetível, proveniência, integridade das relações, consultas por empresa e validação dos contratos de importação. Um valor de `9007199254740993` centavos foi preservado do SQLite ao JSON.
+- O Alembic confirmou `0001_discovery_foundation` como revisão ativa, sem divergência entre esquema e modelos. Upgrade, downgrade e novo upgrade passaram em SQLite temporário. O DDL para PostgreSQL foi gerado offline.
+- A instalação npm offline, o build Webpack e a checagem TypeScript passaram em uma cópia temporária. O smoke test passou em Python normal e com `-O`, incluindo base fictícia, API desligada e resposta incompleta do status.
+- No Chrome, o dashboard abriu em 1440 px e 390 px. Foram verificados os oito itens de navegação, os registros, os filtros, a paginação, a origem e o status. O WebSocket de Hot Reload respondeu com HTTP 101. O build de produção e a prévia usam portas separadas.
+
+### Inventário da entrega
+
+**18 arquivos criados**
+
+- Migrações `backend/alembic.ini`, `backend/alembic/env.py`, `backend/alembic/script.py.mako` e `backend/alembic/versions/0001_discovery_foundation.py`.
+- Aplicação `backend/app/api/records.py`, `backend/app/db/__init__.py`, `backend/app/db/models.py`, `backend/app/db/session.py`, `backend/app/import_contracts.py` e `backend/app/seed.py`.
+- Testes e documentação `backend/tests/test_import_contracts.py`, `backend/tests/test_persistence.py` e `docs/IMPORT_CONTRACTS.md`.
+- Dashboard `frontend/src/components/dashboard-content.tsx`, `frontend/src/components/dashboard.module.css`, `frontend/src/components/financial-records.tsx`, `frontend/src/services/api.ts` e `frontend/src/services/demo.ts`.
+
+**18 arquivos modificados**
+
+- Configuração e guias `.env.example`, `.gitignore`, `AGENTS.md`, `CHANGELOG.md`, `README.md`, `ROADMAP.md` e `SECURITY.md`.
+- Backend `backend/app/main.py`, `backend/requirements.in` e `backend/requirements.txt`.
+- Documentação `docs/ARCHITECTURE.md`, `docs/DATA_DICTIONARY.md` e `docs/PROJECT_STATUS.md`.
+- Interface e teste integrado `frontend/src/app/globals.css`, `frontend/src/app/page.tsx`, `frontend/src/components/system-status.tsx`, `frontend/src/services/status.ts` e `scripts/smoke_test.py`.
+
+### Limites e próxima etapa
+
+O contrato CSV/XLSX está documentado e tem uma validação de linha normalizada. O upload, os leitores de arquivos e a ingestão de lotes permanecem pendentes. PostgreSQL foi validado apenas por geração de SQL. O acesso por usuários reais exige autenticação, autorização e validação de isolamento, além de uma avaliação para uso real multiempresa. Os detectores e relatórios permanecem fora desta etapa.
+
+A próxima etapa recomendada é o aceite do dashboard pelo fundador. Com autorização para o Dia 3, o primeiro fluxo proposto é validar e importar um lote fictício pelo contrato v1, preservando a proveniência linha a linha. O trabalho do Dia 2 foi mantido localmente, com dados fictícios e sem contratação de serviços.
+
 ## 07/12/2026 · Revalidação do Dia 1
 
 **O Dia 1 está tecnicamente 100% concluído**, conforme a estimativa baseada no roadmap. A revalidação local confirmou o FastAPI, o Next.js e os contratos de saúde e status. O teste pessoal e o aceite do fundador estão pendentes. O Dia 2 aguarda autorização.
