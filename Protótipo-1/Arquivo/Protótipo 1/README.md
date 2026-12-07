@@ -74,3 +74,7 @@ Consulte os limites da demonstração e as informações de persistência na [ar
 ## Importações do Dia 3
 
 Na prévia, abra **Importações** e selecione uma das duas planilhas de `data/synthetic`. Os passos de mapeamento, confirmação e conferência do histórico estão no [contrato CSV/XLSX](docs/IMPORT_CONTRACTS.md).
+
+## Qualidade de Dados do Dia 4
+
+A central mostra as validações dos lotes confirmados. O [guia de qualidade](docs/DATA_QUALITY.md) explica o índice e o teste com os novos exemplos CSV e XLSX.

@@ -163,6 +163,7 @@ a.navItem:hover { background: var(--nexora-navy); color: var(--nexora-white); }
 
 .content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 94rem);
   gap: 1.65rem;
   margin-inline: auto;

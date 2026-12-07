@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import styles from "./import-workspace.module.css";
 
 const fields = {
+  category: "Categoria financeira (opcional)",
   record_type: "Tipo", reference: "Referência", currency: "Moeda", transaction_date: "Data do registro",
   due_date: "Vencimento", counterparty_reference: "Referência da contraparte",
   invoice_reference: "Referência da fatura", amount_cents: "Valor em centavos", amount_brl: "Valor em reais",
@@ -70,8 +71,9 @@ export function ImportWorkspace() {
       setPreview(result);
       setMapping(result.mapping);
       if (result.id) {
-        setMessage("Importação concluída. Os registros aceitos foram gravados.");
+        setMessage("Importação concluída. Consulte os registros aceitos e a análise em Qualidade de Dados.");
         await refreshHistory();
+        window.dispatchEvent(new Event("nexora-quality-updated"));
       } else if (!result.ready) {
         setMessage("Associe tipo, referência, moeda, data e uma coluna de valor. Mapeie os vínculos aplicáveis.");
       }
@@ -132,7 +134,7 @@ export function ImportWorkspace() {
         )}</div>
         <div className={styles.actions}>
           <button onClick={() => void run("preview", file, mapping)}>Atualizar prévia</button>
-          <button disabled={!preview.ready || !preview.accepted || JSON.stringify(mapping) !== JSON.stringify(preview.mapping)}
+          <button disabled={!preview.ready || JSON.stringify(mapping) !== JSON.stringify(preview.mapping)}
             onClick={() => void run("confirm", file, mapping)}>Confirmar importação</button>
         </div>
       </fieldset>

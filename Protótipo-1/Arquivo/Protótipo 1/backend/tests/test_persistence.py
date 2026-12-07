@@ -55,7 +55,7 @@ def seeded_engine(engine):
 def test_migration_roundtrip(engine):
     config = Config(CONFIG_PATH)
     tables = set(models.Base.metadata.tables)
-    assert len(tables) == 9
+    assert {"quality_runs", "quality_decisions"} <= tables
     assert tables <= set(inspect(engine).get_table_names())
     command.check(config)
     command.downgrade(config, "base")

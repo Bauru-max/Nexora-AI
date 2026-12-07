@@ -1,0 +1,9 @@
+record_type;reference;amount_brl;currency;transaction_date;due_date;counterparty_reference;invoice_reference;category
+payable_invoice;D4-REF-COMUM;R$ 1.234,56;BRL;2026-12-04;2027-01-20;seed:nexora-demo:v1:supplier:01;;serviços
+payable_invoice;D4-CSV-AMB;1,234;Reais;04/05/2026;2026-01-02;seed:nexora-demo:v1:supplier:01;; categoria nova
+payable_invoice;D4-CSV-DATA;1,234.56;BRL;31/02/2026;2026-02-20;seed:nexora-demo:v1:supplier:01;;produtos
+payable_invoice;;50,00;USD;2026-12-07;2027-01-14;seed:nexora-demo:v1:supplier:01;;financeiro
+payable_invoice;D4-CSV-DOC!;29,95;BRL;2026-12-20;2026-12-15;seed:nexora-demo:v1:supplier:01;;produtos
+receipt;D4-CSV-VINC;10,00;BRL;2026-12-10;;;D4-REF-COMUM;operacional
+payment;D4-CSV-ESTORNO;-10,00;BRL;2026-12-10;;;D4-REF-COMUM;operacional
+payment;D4-CSV-VALIDO;10.25;BRL;2026-12-11;;;D4-REF-COMUM;serviços

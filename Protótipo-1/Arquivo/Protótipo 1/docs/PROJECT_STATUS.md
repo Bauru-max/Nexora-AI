@@ -1,5 +1,17 @@
 # Status do projeto
 
+## 07/12/2026 · Dia 4 · Qualidade de Dados
+
+- [x] Dia 3 sincronizado no commit `72a335a` e tag `nexora-dia-3` antes de alterar a árvore. Os 28 testes iniciais passaram.
+- [x] Normalização de datas, valores, moedas, textos, referências e categorias. Ocorrências classificadas em quatro níveis, preservação do arquivo original e vínculos por empresa.
+- [x] Central de qualidade com indicadores, índice por lote, gráficos filtráveis, pesquisa, comparação e revisão humana auditada.
+- [x] Migração `0003_quality` aplicada ao SQLite local e verificada pelo Alembic.
+- [x] 38 testes aprovados. Build Webpack, TypeScript, integração normal e otimizada e verificação da rota local passaram. Chrome verificou a central preenchida e a abertura da revisão em desktop, além da largura de 390 px sem transbordamento da página.
+
+O CSV manual do Dia 3 permanece aprovado com persistência e bloqueio de duplicidade. O XLSX manual do Dia 3 continua pendente. O Dia 4 tem amostras sintéticas novas, testadas automaticamente. O frontend continua na porta 3001 e o backend na 8000. A revisão altera o estado da proposta e registra uma trilha de auditoria. Lançamentos financeiros só são gravados na importação confirmada. Push e Dia 5 aguardam autorização.
+
+Consulte as regras, limites e os passos de validação em [Qualidade de Dados](DATA_QUALITY.md).
+
 ## 07/12/2026 · Dia 3 · Importação CSV/XLSX
 
 - [x] Upload local com arrastar e soltar, mapeamento, prévia, indicador por etapa e histórico com relatório por linha.

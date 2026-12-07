@@ -1,12 +1,9 @@
 """Bounded readers and transactional import processing for the local demo."""
 
 import csv
-from datetime import date, datetime
-from decimal import Decimal
 from hashlib import sha256
 from io import BytesIO, StringIO
 from pathlib import PurePosixPath
-import re
 from uuid import uuid4
 from zipfile import ZipFile
 
@@ -17,10 +14,11 @@ from sqlalchemy import select
 from app.db import models
 from app.import_contracts import FinancialImportRow, XLSX_RECORDS_SHEET
 from app.seed import DEMO_COMPANY_ID
+from app.quality_rules import analyze, normalize_fields, parse_amount, parse_date
 
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ROWS = 1000
-FIELDS = tuple(FinancialImportRow.model_fields) + ("amount_brl",)
+FIELDS = tuple(FinancialImportRow.model_fields) + ("amount_brl", "category")
 
 
 def read_table(name, data):
@@ -88,39 +86,9 @@ def collect(rows, spreadsheet=False):
     return result
 
 
-def parse_date(value):
-    if isinstance(value, datetime):
-        return value.date()
-    if isinstance(value, date):
-        return value
-    try:
-        raw = str(value)
-        return datetime.strptime(raw, "%d/%m/%Y").date() if "/" in raw else date.fromisoformat(raw)
-    except ValueError:
-        raise ValueError("Data inválida. Use DD/MM/AAAA ou AAAA-MM-DD.") from None
-
-
-def parse_amount(value, reais):
-    raw = str(value).strip()
-    if reais:
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            raw = str(value).replace(".", ",")
-        else:
-            raw = raw.removeprefix("R$").strip()
-        if not re.fullmatch(r"(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)(?:,[0-9]{1,2})?", raw):
-            raise ValueError("Valor inválido. Use reais no formato 1.234,56, com até duas casas.")
-        normalized = raw.replace(".", "").replace(",", ".")
-        if len(normalized.split(".")[0]) > 17:
-            raise ValueError("Valor em reais fora do limite.")
-        return int(Decimal(normalized) * 100)
-    if not re.fullmatch(r"[0-9]{1,19}", raw):
-        raise ValueError("O valor em centavos deve ser um número inteiro positivo.")
-    return int(raw)
-
-
 def normalize(values, mapping):
-    fields = {field: values[index] if index < len(values) else None for field, index in mapping.items()}
-    fields = {key: value.strip() if isinstance(value, str) else value for key, value in fields.items()}
+    fields = normalize_fields(values, mapping)
+    fields.pop("category", None)
     if any(isinstance(value, str) and value.startswith(("=", "+", "@")) for value in fields.values()):
         raise ValueError("Fórmulas e expressões não são permitidas.")
     reais = "amount_brl" in fields
@@ -222,7 +190,13 @@ def prepare(session, name, data, custom, save):
             response["rows"].append({"line": line, "error": str(error)})
     response["rows"].sort(key=lambda row: row["line"])
     response.update(accepted=len(records), rejected=len(response["rows"]) - len(records), fingerprint=fingerprint)
-    if save and records:
+    if save:
+        quality_rows, problems = analyze(company, fingerprint, table, mapping, response["rows"])
+        run = models.QualityRun(company_id=company, source_reference=fingerprint, source_type="import",
+                                filename=name, sheet=sheet, original_file=data, header=header,
+                                rows=quality_rows, problems=problems)
+        session.add(run)
+        batch.status = "completed" if records else "failed"
         batch.report = {"sheet": sheet, "rows": response["rows"], "accepted": response["accepted"], "rejected": response["rejected"]}
         session.add(batch)
         session.flush()

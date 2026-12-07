@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     BigInteger,
+    LargeBinary,
     JSON,
     Index,
     CheckConstraint,
@@ -239,3 +240,28 @@ class Evidence(TraceableRecord, Base):
     description: Mapped[str] = mapped_column(Text)
 
     finding: Mapped[Finding] = relationship(viewonly=True)
+
+
+class QualityRun(TenantRecord, Base):
+    __tablename__ = "quality_runs"
+    __table_args__ = (UniqueConstraint("company_id", "id"), UniqueConstraint("company_id", "source_reference"))
+    filename: Mapped[str] = mapped_column(String(255))
+    sheet: Mapped[str] = mapped_column(String(255))
+    original_file: Mapped[bytes] = mapped_column(LargeBinary)
+    header: Mapped[list] = mapped_column(JSON)
+    rows: Mapped[list] = mapped_column(JSON)
+    problems: Mapped[list] = mapped_column(JSON)
+
+
+class QualityDecision(TenantRecord, Base):
+    __tablename__ = "quality_decisions"
+    __table_args__ = (
+        tenant_reference("run_id", "quality_runs"),
+        UniqueConstraint("company_id", "run_id", "issue_id", "revision"),
+    )
+    run_id: Mapped[UUID] = mapped_column(Uuid)
+    issue_id: Mapped[UUID] = mapped_column(Uuid)
+    revision: Mapped[int]
+    status: Mapped[str] = mapped_column(String(20))
+    prior_status: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str] = mapped_column(String(500))

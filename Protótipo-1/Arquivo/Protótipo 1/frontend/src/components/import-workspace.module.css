@@ -16,3 +16,4 @@
 .scroll td, .scroll th { padding: .5rem; border-bottom: 1px solid #e1e8ee; }
 .panel details { margin-block: .6rem; }
 .panel summary { cursor: pointer; }
+.panel fieldset { min-inline-size: 0; }

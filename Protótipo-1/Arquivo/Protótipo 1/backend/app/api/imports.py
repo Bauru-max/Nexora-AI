@@ -41,6 +41,8 @@ def process(filename, data, mapping, save):
 
 @router.post("/{action}")
 async def upload(action: str, request: Request):
+    if request.headers.get("origin") not in (None, "http://127.0.0.1:3001", "http://localhost:3001"):
+        raise HTTPException(403, "Origem do envio inválida.")
     if action not in ("preview", "confirm"):
         raise HTTPException(404, "Operação indisponível.")
     filename = request.query_params.get("filename", "")

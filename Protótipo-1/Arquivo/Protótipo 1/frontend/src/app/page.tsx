@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { QualityWorkspace } from "../components/quality-workspace";
 import { ImportWorkspace } from "../components/import-workspace";
 
 import { DashboardContent, DashboardLoading } from "../components/dashboard-content";
@@ -9,6 +10,7 @@ const navigation = [
   { name: "Visão geral", icon: "▦", href: "#visao-geral" },
   { name: "Discovery", icon: "◇", href: "#discovery" },
   { name: "Importações", icon: "⇧", href: "#importacoes" },
+  { name: "Qualidade de Dados", icon: "◈", href: "#qualidade" },
   { name: "Descobertas", icon: "◎", href: null },
   { name: "Financeiro", icon: "↗", href: "#financeiro" },
   { name: "Relatórios", icon: "▤", href: null },
@@ -67,6 +69,7 @@ export default function Home() {
             <DashboardContent />
           </Suspense>
           <ImportWorkspace />
+          <QualityWorkspace />
         </div>
       </main>
     </div>

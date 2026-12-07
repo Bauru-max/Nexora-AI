@@ -1,0 +1,25 @@
+.zone { background: #080f1c; color: #eff5ff; margin-top: 2rem; padding: clamp(1rem,3vw,2rem); border: 1px solid #2e4159; border-radius: 1rem; }
+.zone header, .filters { display:flex; align-items:center; flex-wrap:wrap; gap:.8rem; justify-content:space-between; }
+.zone h2 { font-size:1.6rem; font-weight:750; }
+.zone h3 { font-weight:700; margin-bottom:.4rem; }
+.zone p, .zone details { margin-block:.75rem; color:#b5c4d5; overflow-wrap:anywhere; }
+.zone button, .zone input, .zone select { border:1px solid #506880; color:inherit; background:#101d30; border-radius:.5rem; padding:.5rem .65rem; max-width:100%; }
+.zone button:enabled:hover, .zone button[aria-pressed=true] { border-color:#65e5b5; color:#65e5b5; transition:color .18s,border-color .18s; }
+.zone button:disabled { opacity:.45; }
+.zone label { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-block:.5rem; }
+.grid, .charts { display:grid; gap:.75rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); margin-block:1rem; }
+.grid div, .charts div, .detail { padding:1rem; border-radius:.7rem; background:#101d30; border:1px solid #30445b; }
+.grid strong { display:block; color:#65e5b5; font-size:1.4rem; }
+.charts button { display:grid; grid-template-columns:minmax(5rem,1fr) minmax(2rem,1fr) auto; width:100%; align-items:center; gap:.5rem; margin-block:.35rem; text-align:left; }
+.zone meter, .zone progress { width:100%; accent-color:#65e5b5; }
+.scroll { max-height:32rem; overflow:auto; margin-block:.8rem; }
+.scroll table { width:100%; text-align:left; border-collapse:collapse; }
+.scroll td,.scroll th { padding:.55rem; border-bottom:1px solid #30445b; }
+.zone pre { overflow:auto; max-height:18rem; }
+.zone [data-level=critical] {color:#ff9f9f} .zone [data-level=high] {color:#ffc28b} .zone [data-level=medium] {color:#fbe592} .zone [data-level=low] {color:#a4d7ff}
+.zone, .zone > *, .grid > div, .charts > div, .detail > * { min-inline-size: 0; }
+.zone { overflow-wrap: anywhere; }
+.zone select, .zone pre, .scroll { max-inline-size: 100%; }
+.zone pre { white-space: pre-wrap; }
+.zone label { max-inline-size: 100%; }
+.zone select { min-inline-size: 0; }
