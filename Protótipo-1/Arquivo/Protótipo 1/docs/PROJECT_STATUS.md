@@ -1,5 +1,13 @@
 # Status do projeto
 
+## 07/12/2026 · Aceite do proprietário para o Dia 5
+
+- O proprietário aprovou a importação CSV e XLSX, os indicadores em BRL e USD com separação por moeda, o registro da análise, as evidências financeiras e os cálculos de recebimentos parciais e estornos.
+- O proprietário confirmou a transição de **Nova** para **Confirmada**, a presença da justificativa no histórico de auditoria e a persistência do **status** após recarregar a página.
+- [ ] A persistência do **histórico de auditoria** após recarregar a página não foi confirmada explicitamente pelo proprietário. As pendências manuais anteriores do Dia 4 para XLSX, revisão humana e histórico de auditoria permanecem registradas abaixo.
+- Na preparação para publicar, a revisão `13a54d4` passou pela verificação de integridade do Git e pelos 96 testes, com 79 no backend e 17 no frontend. A revisão de segurança cobriu origem e Host, validação de entradas, isolamento da empresa de demonstração e atomicidade da auditoria. A varredura do histórico versionado não encontrou credenciais ou chaves de API nos padrões examinados. A migração `0004_receivables` foi confirmada no head, sem divergências e com integridade e chaves estrangeiras verificadas no SQLite. A suíte cobriu o ciclo de migração em SQLite e a geração de SQL para PostgreSQL.
+- O proprietário autorizou publicar este checkpoint no repositório privado oficial, em `main` e na tag `nexora-dia-5`. O Dia 6 aguarda autorização.
+
 ## 07/12/2026 · Dia 5 · Recebimentos Vencidos
 
 - O proprietário confirmou no GitHub a `main` em `87de435`, os commits `5326f87` e `f7da827`, a tag `nexora-dia-4` no mesmo ponto e o repositório privado. Os 49 testes anteriores passaram antes da implementação.
